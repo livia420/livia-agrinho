@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrinho 2026 - Agro Forte, Futuro Sustentável</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1b3d20, #0d1f2d);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        h1 {
+            color: #81c784;
+            margin-bottom: 5px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            font-size: 2.4rem;
+            text-align: center;
+        }
+
+        p {
+            color: #b0bec5;
+            margin-bottom: 15px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 550px;
+            background: linear-gradient(to bottom, #1a237e 0%, #0288d1 40%, #00b0ff 65%, #ffcc80 65%, #5d4037 100%);
+            border: 6px solid #4caf50;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+            transition: filter 0.5s ease;
+        }
+
+        /* Ciclos Visuais de Clima por Fase */
+        .fase-1 { background: linear-gradient(to bottom, #81d4fa 0%, #b3e5fc 55%, #fff9c4 75%, #4caf50 100%) !important; }
+        .fase-2 { background: linear-gradient(to bottom, #ffb74d 0%, #ffe082 55%, #ffcc80 75%, #e65100 100%) !important; } /* Seca */
+        .fase-3 { background: linear-gradient(to bottom, #37474f 0%, #78909c 55%, #cfd8dc 75%, #1b5e20 100%) !important; } /* Tempestade */
+        .fase-4 { background: linear-gradient(to bottom, #4a148c 0%, #8e24aa 55%, #e1bee7 75%, #2e7d32 100%) !important; } /* Mutação Cyber */
+        .fase-5 { background: linear-gradient(to bottom, #000000 0%, #263238 55%, #37474f 75%, #004d40 100%) !important; } /* Eclipse */
+
+        /* Tela de Seleção Customizada */
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 27, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #start-screen h2 {
+            color: #81c784;
+            margin-bottom: 25px;
+            font-size: 28px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .color-options {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .color-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .color-card:hover {
+            border-color: #81c784;
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-5px);
+        }
+
+        .color-btn {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            cursor: pointer;
+            font-size: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.3);
+        }
+
+        .color-card span {
+            font-size: 0.85rem;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        #btn-green { background-color: #4CAF50; }
+        #btn-yellow { background-color: #FFEB3B; }
+        #btn-red { background-color: #F44336; }
+        #btn-blue { background-color: #2196F3; }
+        #btn-purple { background-color: #9C27B0; }
+
+        /* Alerta Dinâmico de Level Up */
+        #level-up-alert {
+            display: none;
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 152, 0, 0.95);
+            color: white;
+            padding: 25px 50px;
+            border-radius: 20px;
+            font-size: 36px;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(255, 152, 0, 0.6);
+            z-index: 4;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        /* Efeito de Vento/Tempestade de Areia */
+        #weather-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0;
+            transition: all 1s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* Trator com Animações de Rastro */
+        #player {
+            position: absolute;
+            bottom: 20px;
+            left: 365px;
+            width: 75px;
+            height: 75px;
+            border: 4px solid #222;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+            transition: left 0.05s linear, transform 0.1s;
+            z-index: 3;
+        }
+
+        /* Itens Caindo */
+        .item {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            top: -60px;
+            filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.3));
+            z-index: 3;
+        }
+
+        /* HUD Premium */
+        #hud {
+            width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+            background: rgba(20, 40, 25, 0.95);
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            border: 2px solid #4caf50;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        #level-display {
+            background-color: #ff9800;
+            color: black;
+            padding: 4px 20px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px rgba(255,152,0,0.5);
+            transition: all 0.3s;
+        }
+
+        .energy-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .energy-bar-bg {
+            flex-grow: 1;
+            height: 18px;
+            background-color: #222;
+            border-radius: 9px;
+            overflow: hidden;
+            border: 1px solid #444;
+        }
+
+        #energy-bar-fill {
+            height: 100%;
+            width: 100%;
+            background-color: #4CAF50;
+            transition: width 0.1s ease, background-color 0.3s;
+        }
+
+        /* Telas de Fim de Jogo */
+        #game-over-screen {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 15, 10, 0.98);
+            color: white;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 5;
+        }
+
+        #game-over-title {
+            font-size: 45px;
+            margin-bottom: 20px;
+        }
+
+        #final-message {
+            font-size: 1.3rem;
+            max-width: 75%;
+            margin-bottom: 15px;
+            color: #ccc;
+            line-height: 1.5;
+        }
+
+        #final-score {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #ffeb3b;
+        }
+
+        #btn-restart {
+            margin-top: 30px;
+            padding: 14px 35px;
+            font-size: 20px;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+            transition: transform 0.2s;
+        }
+
+        #btn-restart:hover {
+            transform: scale(1.05);
+            background-color: #66bb6a;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Eco-Colheita: Desafio das Estações</h1>
+    <p>Setas <b>← / →</b> ou <b>A / D</b> para mover. Desvie das pragas e adapte-se às mudanças do clima!</p>
+
+    <div id="game-container" class="fase-1">
+        <div id="weather-effect"></div>
+
+        <div id="start-screen">
+            <h2>Escolha seu Trator e Modificador de Habilidade:</h2>
+            <div class="color-options">
+                <div class="color-card">
+                    <button class="color-btn" id="btn-green" onclick="startGame('#4CAF50', 'Bio-Turbo')">🚜</button>
+                    <span>Bio-Verde (+Agilidade)</span>
+                </div>
+                <div class="color-card">
+                    <button class="color-btn" id="btn-yellow" onclick="startGame('#FFEB3B', 'Solar-Tech')">🚜</button>
+                    <span>Solar-Amarelo (Bateria Eficiente)</span>
+                </div>
+                <div class="color-card">
+                    <button class="color-btn" id="btn-red" onclick="startGame('#F44336', 'Pró-Solo')">🚜</button>
+                    <span>Pró-Rubi (Resiste a Perdas)</span>
+                </div>
+                <div class="color-card">
+                    <button class="color-btn" id="btn-blue" onclick="startGame('#2196F3', 'Hydro-Max')">🚜</button>
+                    <span>Hydro-Azul (Ganho Fluido)</span>
+                </div>
+                <div class="color-card">
+                    <button class="color-btn" id="btn-purple" onclick="startGame('#9C27B0', 'Cyber-Agro')">🚜</button>
+                    <span>Cyber-Roxo (Pontos Altos)</span>
+                </div>
+            </div>
+            <p style="font-size: 1rem; color: #aaa;">Colete o máximo possível! As pontuações para passar de fase aumentaram consideravelmente.</p>
+        </div>
+
+        <div id="level-up-alert">FASE ATUALIZADA! 🚀</div>
+        <div id="player">🚜</div>
+
+        <div id="game-over-screen">
+            <h2 id="game-over-title">Fim de Jogo!</h2>
+            <p id="final-message"></p>
+            <p id="final-score"></p>
+            <button id="btn-restart" onclick="showStartScreen()">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <div id="hud">
+        <div class="hud-row">
+            <div id="score-display">Produção: 0 kg</div>
+            <div id="level-display">FASE 1: Primavera</div>
+            <div id="lives-display">Vidas: ❤️❤️❤️</div>
+        </div>
+        <div class="energy-container">
+            <span style="font-weight: bold; color: #81c784; font-size: 1rem;" id="energy-label">Combustível Ecológico ⚡</span>
+            <div class="energy-bar-bg">
+                <div id="energy-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('game-container');
+        const player = document.getElementById('player');
+        const scoreDisplay = document.getElementById('score-display');
+        const levelDisplay = document.getElementById('level-display');
+        const livesDisplay = document.getElementById('lives-display');
+        const energyBarFill = document.getElementById('energy-bar-fill');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const startScreen = document.getElementById('start-screen');
+        const levelUpAlert = document.getElementById('level-up-alert');
+        const gameOverTitle = document.getElementById('game-over-title');
+        const finalMessage = document.getElementById('final-message');
+        const finalScore = document.getElementById('final-score');
+        const weatherEffect = document.getElementById('weather-effect');
+
+        // Mecânicas Físicas e Percurso
+        let playerX = 365;
+        const containerWidth = 800;
+        const playerWidth = 75;
+        let playerSpeed = 11; 
+        let keysPressed = {};
+
+        // Atributos de Jogo
+        let score = 0;
+        let lives = 3;
+        let energy = 100;
+        let currentLevel = 1;
+        let gameActive = false;
+        let items = [];
+        let tractorType = '';
+
+        // Modificadores de Dificuldade de Fase Adaptativa
+        let baseFallSpeed = 4.2;
+        let baseSpawnRate = 800;
+        let energyDrainRate = 0.08;
+        let windFactor = 0; 
+
+        // Banco Expandido de Itens
+        const itemTypes = [
+            { emoji: '🌱', type: 'good', points: 10 },
+            { emoji: '💧', type: 'good', points: 15 },
+            { emoji: '⚡', type: 'energy', points: 0 },
+            { emoji: '🛰️', type: 'tech', points: 40 },
+            { emoji: '🐝', type: 'heart', points: 5 },
+            { emoji: '🪵', type: 'bad', points: 0 }, 
+            { emoji: '🐛', type: 'pest', points: 0 }, 
+            { emoji: '🪡', type: 'toxic', points: 0 }, 
+            { emoji: '☀️', type: 'super-solar', points: 25 } 
+        ];
+
+        document.addEventListener('keydown', (e) => { keysPressed[e.key] = true; });
+        document.addEventListener('keyup', (e) => { keysPressed[e.key] = false; });
+
+        function handleMovement() {
+            if (!gameActive) return;
+            
+            if (keysPressed['ArrowLeft'] || keysPressed['a'] || keysPressed['A']) {
+                if (playerX > 0) {
+                    playerX -= playerSpeed;
+                    player.style.transform = "rotate(-8deg)";
+                }
+            } else if (keysPressed['ArrowRight'] || keysPressed['d'] || keysPressed['D']) {
+                if (playerX < (containerWidth - playerWidth)) {
+                    playerX += playerSpeed;
+                    player.style.transform = "rotate(8deg)";
+                }
+            } else {
+                player.style.transform = "rotate(0deg)";
+            }
+            player.style.left = playerX + 'px';
+        }
+
+        function startGame(color, type) {
+            player.style.backgroundColor = color;
+            tractorType = type;
+            
+            if (type === 'Bio-Turbo') playerSpeed = 14;
+            if (type === 'Solar-Tech') energyDrainRate = 0.05;
+
+            startScreen.style.display = 'none';
+            resetGame();
+        }
+
+        function showStartScreen() {
+            gameOverScreen.style.display = 'none';
+            startScreen.style.display = 'flex';
+        }
+
+        function triggerLevelUpEffect(level, phaseName) {
+            levelUpAlert.innerHTML = `FASE ${level}<br><span style="font-size:20px;">${phaseName}</span>`;
+            levelUpAlert.style.display = 'block';
+            
+            setTimeout(() => {
+                levelUpAlert.style.display = 'none';
+            }, 1500);
+        }
+
+        // Sistema Ampliado de Pontuação por Fase (Dificuldade Avançada)
+        function checkLevelProgression() {
+            let previousLevel = currentLevel;
+
+            if (score >= 500) {
+                currentLevel = 5; 
+                container.className = "fase-5";
+                levelDisplay.innerText = "FASE 5: Eclipse Digital";
+                baseFallSpeed = 9.5;
+                baseSpawnRate = 320;
+                energyDrainRate = (tractorType === 'Solar-Tech') ? 0.15 : 0.22;
+                windFactor = 2.8; 
+                weatherEffect.style.opacity = "0.4";
+                weatherEffect.style.background = "radial-gradient(circle, transparent 30%, #000 90%)";
+            } else if (score >= 320) {
+                currentLevel = 4; 
+                container.className = "fase-4";
+                levelDisplay.innerText = "FASE 4: Mutação Agro-Cyber";
+                baseFallSpeed = 7.8;
+                baseSpawnRate = 420;
+                windFactor = -2.0; 
+                energyDrainRate = (tractorType === 'Solar-Tech') ? 0.11 : 0.17;
+                weatherEffect.style.opacity = "0.2";
+                weatherEffect.style.backgroundColor = "#4a148c";
+            } else if (score >= 180) {
+                currentLevel = 3; 
+                container.className = "fase-3";
+                levelDisplay.innerText = "FASE 3: Monções Tropicais";
+                baseFallSpeed = 6.5;
+                baseSpawnRate = 500;
+                windFactor = 1.5; 
+                weatherEffect.style.opacity = "0.5";
+                weatherEffect.style.background = "linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.2))";
+            } else if (score >= 60) {
+                currentLevel = 2; 
+                container.className = "fase-2";
+                levelDisplay.innerText = "FASE 2: Seca e Queimadas";
+                baseFallSpeed = 5.2;
+                baseSpawnRate = 600;
+                windFactor = 0;
+                energyDrainRate = (tractorType === 'Solar-Tech') ? 0.08 : 0.13; 
+                weatherEffect.style.opacity = "0.3";
+                weatherEffect.style.backgroundColor = "#ff7043";
+            } else {
+                currentLevel = 1; 
+                container.className = "fase-1";
+                levelDisplay.innerText = "FASE 1: Primavera Ideal";
+                baseFallSpeed = 4.2;
+                baseSpawnRate = 800;
+                windFactor = 0;
+                weatherEffect.style.opacity = "0";
+            }
+
+            if (currentLevel !== previousLevel) {
+                let currentPhaseName = levelDisplay.innerText.split(": ")[1];
+                triggerLevelUpEffect(currentLevel, currentPhaseName);
+            }
+        }
+
+        function spawnItem() {
+            if (!gameActive) return;
+
+            let allowedItems = [...itemTypes];
+            if (currentLevel < 2) allowedItems = allowedItems.filter(i => i.type !== 'pest' && i.type !== 'super-solar');
+            if (currentLevel < 3) allowedItems = allowedItems.filter(i => i.type !== 'toxic');
+
+            const randomType = allowedItems[Math.floor(Math.random() * allowedItems.length)];
+            const itemX = Math.floor(Math.random() * (containerWidth - 50));
+            
+            const itemElement = document.createElement('div');
+            itemElement.classList.add('item');
+            itemElement.innerText = randomType.emoji;
+            itemElement.style.left = itemX + 'px';
+            container.appendChild(itemElement);
+
+            let intrinsicMultiplier = randomType.type === 'tech' ? 1.3 : 1.0;
+
+            items.push({
+                element: itemElement,
+                x: itemX,
+                y: -60,
+                type: randomType.type,
+                points: randomType.points,
+                speed: baseFallSpeed * intrinsicMultiplier,
+                drift: (Math.random() - 0.5) * windFactor 
+            });
+
+            spawnTimeout = setTimeout(spawnItem, baseSpawnRate);
+        }
+
+        function updateGame() {
+            handleMovement();
+
+            if (!gameActive) return;
+
+            energy -= energyDrainRate;
+            updateEnergyDisplay();
+
+            if (energy <= 0) {
+                endGame(false, "energia");
+                return;
+            }
+
+            for (let i = items.length - 1; i >= 0; i--) {
+                let item = items[i];
+                item.y += item.speed;
+                item.x += item.drift; 
+                
+                item.element.style.top = item.y + 'px';
+                item.element.style.left = item.x + 'px';
+
+                if (item.y >= 440 && item.y <= 510 && item.x >= (playerX - 42) && item.x <= (playerX + 65)) {
+                    
+                    let pointsEarned = item.points;
+                    if (tractorType === 'Cyber-Agro' && (item.type === 'good' || item.type === 'tech')) {
+                        pointsEarned = Math.floor(pointsEarned * 1.2); 
+                    }
+
+                    if (item.type === 'good' || item.type === 'tech' || item.type === 'super-solar') {
+                        score += (tractorType === 'Hydro-Max' && item.type === 'good') ? pointsEarned + 5 : pointsEarned;
+                    } else if (item.type === 'energy') {
+                        energy = Math.min(100, energy + 28); 
+                    } else if (item.type === 'heart') {
+                        if (lives < 5) lives++; 
+                    } else if (item.type === 'bad') {
+                        if (tractorType === 'Pró-Solo') { score = Math.max(0, score - 2); } else { lives--; }
+                    } else if (item.type === 'pest') {
+                        score = Math.max(0, score - 20);
+                    } else if (item.type === 'toxic') {
+                        energy = Math.max(0, energy - 35);
+                    }
+                    
+                    scoreDisplay.innerText = `Produção: ${score} kg`;
+                    checkLevelProgression();
+                    updateLivesDisplay();
+                    
+                    item.element.remove();
+                    items.splice(i, 1);
+
+                    if (lives <= 0) endGame(false, "vidas");
+                    continue;
+                }
+
+                if (item.y > 550) {
+                    if (item.type === 'good' || item.type === 'tech') {
+                        let loss = (tractorType === 'Pró-Solo') ? 2 : 5;
+                        score = Math.max(0, score - loss);
+                        scoreDisplay.innerText = `Produção: ${score} kg`;
+                        checkLevelProgression();
+                    }
+                    item.element.remove();
+                    items.splice(i, 1);
+                }
+            }
+
+            // Vitória Absoluta recalibrada para 700 kg
+            if (score >= 700) {
+                endGame(true);
+            }
+        }
+
+        function updateLivesDisplay() {
+            livesDisplay.innerText = 'Vidas: ' + '❤️'.repeat(Math.max(0, lives));
+        }
+
+        function updateEnergyDisplay() {
+            const percentage = Math.max(0, energy);
+            energyBarFill.style.width = percentage + '%';
+
+            if (percentage > 55) {
+                energyBarFill.style.backgroundColor = '#4CAF50';
+            } else if (percentage > 25) {
+                energyBarFill.style.backgroundColor = '#FF9800';
+            } else {
+                energyBarFill.style.backgroundColor = '#F44336';
+            }
+        }
+
+        function endGame(isVictory, cause = "") {
+            gameActive = false;
+            clearInterval(gameLoopInterval);
+            clearTimeout(spawnTimeout);
+            
+            gameOverScreen.style.display = 'flex';
+            finalScore.innerText = `Colheita Final: ${score} kg (Estação Máxima: Fase ${currentLevel})`;
+            
+            if (isVictory) {
+                gameOverTitle.innerText = "Lenda do AgroSustentável! 🌾🏆";
+                gameOverTitle.style.color = "#cddc39";
+                finalMessage.innerText = `Impressionante! Com o trator do tipo [${tractorType}], você resistiu a secas, pragas e tempestades magnéticas severas, alimentando o mundo com responsabilidade ecológica!`;
+            } else {
+                gameOverTitle.innerText = "Fim da Safra! 🛑";
+                gameOverTitle.style.color = "#ff5252";
+                if (cause === "energia") {
+                    finalMessage.innerText = "Seu trator ficou completamente sem energia limpa. Lembre-se de priorizar as placas solares e células de carga (⚡).";
+                } else {
+                    finalMessage.innerText = "O ecossistema quebrou! Pragas agrícolas acumuladas ou obstáculos destruíram a resistência da sua plantação.";
+                }
+            }
+        }
+
+        function resetGame() {
+            items.forEach(item => item.element.remove());
+            items = [];
+            keysPressed = {};
+            
+            score = 0;
+            lives = 3;
+            energy = 100;
+            currentLevel = 1;
+            playerX = 365;
+            gameActive = true;
+            
+            baseFallSpeed = 4.2;
+            baseSpawnRate = 800;
+            windFactor = 0;
+
+            player.style.left = playerX + 'px';
+            scoreDisplay.innerText = `Produção: 0 kg`;
+            levelDisplay.innerText = `FASE 1: Primavera Ideal`;
+            container.className = "fase-1";
+            weatherEffect.style.opacity = "0";
+
+            updateLivesDisplay();
+            updateEnergyDisplay();
+            gameOverScreen.style.display = 'none';
+            levelUpAlert.style.display = 'none';
+
+            gameLoopInterval = setInterval(updateGame, 1000 / 60); 
+            spawnItem();
+        }
+    </script>
+</body>
+</html>
